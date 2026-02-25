@@ -300,8 +300,9 @@ async function fetchWeather(city) {
         let lat, lon, label;
 
         // ── Detect pincode / postal code ─────────────────────────────────────
-        const isPincode = /^[A-Z0-9]{2,4}\s?[A-Z0-9]{3,4}$/i.test(city.trim()) ||
-            /^\d{4,10}$/.test(city.trim());
+        // Must contain at least one digit — prevents city names like "London" from matching
+        const isPincode = /^\d{4,10}$/.test(city.trim()) ||           // pure digits:  110001, 90210
+            /^[A-Z]{1,2}\d{1,2}[A-Z]?\s?\d[A-Z]{2}$/i.test(city.trim()); // UK: SW1A 2AA
 
         if (isPincode) {
             // Nominatim — free global postal code lookup
