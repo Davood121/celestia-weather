@@ -457,7 +457,37 @@ document.querySelectorAll('.layer-btn').forEach(btn => {
 searchBtn.addEventListener('click', () => { const q = cityInput.value.trim(); if (q) fetchWeather(q); });
 cityInput.addEventListener('keydown', e => { if (e.key === 'Enter') { const q = cityInput.value.trim(); if (q) fetchWeather(q); } });
 
-setTimeout(() => fetchWeather('London'), 800);
+// ── Auto-detect location on startup ──────────────────────────────────────────
+async function fetchWeatherByCoords(lat, lon) {
+    // Reverse geocode to get city name via Nominatim
+    try {
+        const res = await fetchWithTimeout(
+            `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json&accept-language=en`,
+            { headers: { 'User-Agent': 'CelestiaWeatherApp/1.0' } },
+            6000
+        );
+        const data = await res.json();
+        const addr = data.address;
+        const city = addr.city || addr.town || addr.village || addr.county || addr.state || 'Mumbai';
+        fetchWeather(city);
+    } catch {
+        fetchWeather('Mumbai'); // fallback
+    }
+}
+
+function startWithLocation() {
+    if ('geolocation' in navigator) {
+        navigator.geolocation.getCurrentPosition(
+            pos => fetchWeatherByCoords(pos.coords.latitude, pos.coords.longitude),
+            () => fetchWeather('Mumbai'), // denied or unavailable → use Mumbai
+            { timeout: 6000, maximumAge: 300000 }
+        );
+    } else {
+        fetchWeather('Mumbai');
+    }
+}
+
+startWithLocation();
 
 
 // ════════════════════════════════════════════════════════════
