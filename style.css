@@ -615,35 +615,282 @@ body {
     border-radius: 4px;
 }
 
-/* ── Responsive ── */
-@media (max-width: 900px) {
+/* ─────────────────────────────────────────────────────────────
+   SPIN keyframe (used by loading spinner)
+───────────────────────────────────────────────────────────── */
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   RESPONSIVE — 3-tier: Desktop > Tablet > Mobile
+   Desktop  : ≥ 1024px (default two-column)
+   Tablet   : 600–1023px (single column, compact)
+   Mobile   : < 600px (fully stacked, touch-friendly)
+───────────────────────────────────────────────────────────── */
+
+/* ── TABLET (600px – 1023px) ── */
+@media (max-width: 1023px) {
     body {
         overflow: auto;
     }
 
     #ui-overlay {
-        overflow: auto;
-        height: auto;
         position: relative;
-        padding: 1rem;
+        height: auto;
+        overflow: visible;
+        padding: 0.75rem;
+        gap: 0.6rem;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        padding: 0.6rem 1rem;
+    }
+
+    .source-badges {
+        margin-left: 0;
+    }
+
+    .search-wrap {
+        margin-left: auto;
+    }
+
+    #city-input {
+        width: 180px;
     }
 
     .main-body {
         grid-template-columns: 1fr;
+        /* single column */
         overflow: visible;
+        gap: 0.6rem;
+    }
+
+    .left-col {
+        overflow: visible;
+        /* let page scroll instead */
+        padding-right: 0;
     }
 
     .right-col {
-        height: 600px;
+        height: 520px;
     }
 
     #canvas-container {
-        height: 300px;
+        position: fixed;
+        /* keep 3D floating */
+    }
+
+    #temperature {
+        font-size: 3.5rem;
+    }
+
+    .forecast-day {
+        min-width: 52px;
+        padding: 0.5rem 0.6rem;
+    }
+
+    .chart-wrapper {
+        height: 100px;
+    }
+
+    /* AI popup wider on tablet */
+    .ai-popup {
+        width: 340px;
+    }
+
+    #ai-fab {
+        bottom: 20px;
+        right: 20px;
+    }
+}
+
+/* ── MOBILE (< 600px) ── */
+@media (max-width: 599px) {
+    body {
+        overflow: auto;
+        font-size: 14px;
+    }
+
+    #canvas-container {
+        position: fixed;
+        height: 100vh;
+    }
+
+    #ui-overlay {
         position: relative;
+        height: auto;
+        padding: 0.6rem;
+        gap: 0.5rem;
+        overflow: visible;
+    }
+
+    /* Compact top bar */
+    .topbar {
+        padding: 0.55rem 0.8rem;
+        gap: 0.4rem;
+        border-radius: 14px;
+    }
+
+    .brand-name {
+        font-size: 0.85rem;
+    }
+
+    .brand-sub {
+        display: none;
+    }
+
+    /* hide subtitle on mobile */
+
+    /* Hide data source badges to save space */
+    .source-badges {
+        display: none;
+    }
+
+    .search-wrap {
+        margin-left: 0;
+        width: 100%;
     }
 
     #city-input {
-        width: 150px;
+        width: 100%;
+        flex: 1;
+    }
+
+    /* Full-width single column */
+    .main-body {
+        grid-template-columns: 1fr;
+        overflow: visible;
+        gap: 0.5rem;
+    }
+
+    .left-col {
+        overflow: visible;
+        padding-right: 0;
+    }
+
+    /* Glass cards full-width */
+    .glass-card {
+        border-radius: 16px;
+        padding: 0.9rem 1rem;
+    }
+
+    /* Bigger touch temperature */
+    #temperature {
+        font-size: 3rem;
+        letter-spacing: -2px;
+    }
+
+    .unit {
+        font-size: 1.4rem;
+    }
+
+    #weather-description {
+        font-size: 0.85rem;
+    }
+
+    /* Detail grid: 2-col on mobile is fine */
+    .details-grid {
+        gap: 0.4rem;
+    }
+
+    .detail-item {
+        padding: 0.5rem 0.6rem;
+        border-radius: 10px;
+    }
+
+    .value {
+        font-size: 0.85rem;
+    }
+
+    /* NASA grid 2-col */
+    .nasa-grid {
+        gap: 0.4rem;
+    }
+
+    .nasa-item {
+        padding: 0.5rem 0.6rem;
+    }
+
+    /* Forecast: smaller tiles */
+    .forecast-day {
+        min-width: 48px;
+        padding: 0.45rem 0.5rem;
+        border-radius: 12px;
+    }
+
+    .fc-icon {
+        font-size: 1.1rem;
+    }
+
+    .fc-hi {
+        font-size: 0.8rem;
+    }
+
+    .fc-lo {
+        font-size: 0.68rem;
+    }
+
+    /* Chart: shorter on mobile */
+    .chart-wrapper {
+        height: 90px;
+    }
+
+    /* Map: shorter iframe on mobile */
+    .right-col {
+        height: 380px;
+    }
+
+    #windy-map {
+        min-height: 260px;
+    }
+
+    .layer-buttons {
+        gap: 0.35rem;
+    }
+
+    .layer-btn {
+        padding: 6px 10px;
+        font-size: 0.72rem;
+    }
+
+    /* Error msg */
+    #error-message {
+        font-size: 0.8rem;
+    }
+
+    /* AI popup: full width on mobile */
+    .ai-popup {
+        width: calc(100vw - 24px);
+        right: 12px;
+        bottom: 72px;
+        border-radius: 18px;
+    }
+
+    #ai-fab {
+        bottom: 16px;
+        right: 14px;
+        padding: 10px 14px;
+        font-size: 0.82rem;
+    }
+
+    .ai-fab-label {
+        display: none;
+    }
+
+    /* just the icon on mobile */
+
+    .ai-body {
+        padding: 0.8rem 0.9rem 0.6rem;
+    }
+
+    .ai-text {
+        font-size: 0.82rem;
+        line-height: 1.6;
     }
 }
 
