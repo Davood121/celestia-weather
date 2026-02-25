@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celestia Weather — Satellite AI Forecast</title>
+    <meta name="description" content="Real-time 3D weather with satellite-powered AI forecasts and live weather radar.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js for forecast chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Three.js import map -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <!-- Ambient orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <!-- Three.js Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- ── Main UI ── -->
+    <div id="ui-overlay">
+
+        <!-- Top Bar -->
+        <div class="topbar">
+            <div class="brand">
+                <div class="brand-icon">🛰️</div>
+                <div>
+                    <span class="brand-name">Celestia Weather</span>
+                    <span class="brand-sub">Satellite-Powered Forecast</span>
+                </div>
+            </div>
+
+            <!-- Data source badges -->
+            <div class="source-badges">
+                <div class="badge" title="Open-Meteo: Uses GFS, ECMWF & Meteosat satellite model data">🌍 Open-Meteo
+                    (GFS+ECMWF)</div>
+                <div class="badge" title="NASA POWER: Satellite-derived solar & atmospheric data">🚀 NASA POWER
+                    Satellite</div>
+                <div id="live-dot" class="badge live">🔴 LIVE</div>
+            </div>
+
+            <div class="search-wrap">
+                <input type="text" id="city-input" placeholder="Search any city..." autocomplete="off">
+                <button id="search-btn" title="Search">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Body -->
+        <div class="main-body">
+
+            <!-- LEFT COLUMN: Current + Forecast -->
+            <div class="left-col">
+
+                <!-- Current Weather Card -->
+                <div id="weather-card" class="glass-card hidden">
+                    <div class="location-row">
+                        <span class="location-icon">📍</span>
+                        <h1 id="city-name">—</h1>
+                        <span id="local-time" class="local-time">—</span>
+                    </div>
+
+                    <div class="temp-container">
+                        <span id="temperature">--</span>
+                        <span class="unit">°C</span>
+                    </div>
+                    <p id="weather-description">—</p>
+
+                    <div class="divider"></div>
+
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <span class="detail-icon">💧</span>
+                            <div class="detail-text">
+                                <span class="label">Humidity</span>
+                                <span id="humidity" class="value">--%</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">💨</span>
+                            <div class="detail-text">
+                                <span class="label">Wind</span>
+                                <span id="wind" class="value">-- km/h</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">☁️</span>
+                            <div class="detail-text">
+                                <span class="label">Cloud Cover</span>
+                                <span id="cloud" class="value">--%</span>
+                            </div>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-icon">🌅</span>
+                            <div class="detail-text">
+                                <span class="label">UV Index</span>
+                                <span id="uv" class="value">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NASA Satellite Data Card -->
+                <div id="nasa-card" class="glass-card hidden">
+                    <div class="card-header">
+                        <span>🚀</span>
+                        <h3>NASA Satellite Data</h3>
+                        <span class="card-sub">POWER API — Real Satellite Measurements</span>
+                    </div>
+                    <div class="nasa-grid">
+                        <div class="nasa-item">
+                            <span class="nasa-label">☀️ Solar Irradiance</span>
+                            <span id="nasa-solar" class="nasa-value">-- W/m²</span>
+                        </div>
+                        <div class="nasa-item">
+                            <span class="nasa-label">🌡️ Surface Temp</span>
+                            <span id="nasa-temp" class="nasa-value">--°C</span>
+                        </div>
+                        <div class="nasa-item">
+                            <span class="nasa-label">💨 Specific Humidity</span>
+                            <span id="nasa-humid" class="nasa-value">-- g/kg</span>
+                        </div>
+                        <div class="nasa-item">
+                            <span class="nasa-label">🌬️ Wind at 10m</span>
+                            <span id="nasa-wind" class="nasa-value">-- m/s</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 7-Day Forecast -->
+                <div id="forecast-card" class="glass-card hidden">
+                    <div class="card-header">
+                        <span>📅</span>
+                        <h3>7-Day Satellite Forecast</h3>
+                        <span class="card-sub">Model: GFS + ECMWF via Open-Meteo</span>
+                    </div>
+                    <div id="forecast-days" class="forecast-days"></div>
+                </div>
+
+                <!-- Hourly Chart -->
+                <div id="chart-card" class="glass-card hidden">
+                    <div class="card-header">
+                        <span>📈</span>
+                        <h3>24-Hour Temperature Curve</h3>
+                        <span class="card-sub">Satellite forecast model output</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="tempChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: Live Satellite Map / Channel -->
+            <div class="right-col">
+                <div class="glass-card map-card">
+                    <div class="card-header">
+                        <span>🛰️</span>
+                        <h3>Live Satellite Weather Channel</h3>
+                        <span class="card-sub">Real-time radar, clouds & wind — powered by Windy Satellite</span>
+                    </div>
+                    <div id="windy-embed-container">
+                        <iframe id="windy-map"
+                            src="https://embed.windy.com/embed2.html?lat=51.5&lon=-0.12&detailLat=51.5&detailLon=-0.12&width=100%&height=450&zoom=4&level=surface&overlay=rain&product=ecmwf&menu=&message=true&marker=&calendar=now&pressure=&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"
+                            allowfullscreen frameborder="0">
+                        </iframe>
+                        <div class="map-overlay-label">🛰️ LIVE — ECMWF Satellite Model · Radar · Cloud Cover ·
+                            Precipitation</div>
+                    </div>
+                </div>
+
+                <!-- Quick Layer Switch Buttons -->
+                <div class="glass-card layer-card">
+                    <div class="card-header">
+                        <span>🎛️</span>
+                        <h3>Switch Satellite Layer</h3>
+                        <span class="card-sub">Change what the satellite shows</span>
+                    </div>
+                    <div class="layer-buttons">
+                        <button class="layer-btn active" data-overlay="rain" data-product="ecmwf">🌧 Rain</button>
+                        <button class="layer-btn" data-overlay="wind" data-product="ecmwf">💨 Wind</button>
+                        <button class="layer-btn" data-overlay="temp" data-product="ecmwf">🌡️ Temperature</button>
+                        <button class="layer-btn" data-overlay="clouds" data-product="ecmwf">☁️ Clouds</button>
+                        <button class="layer-btn" data-overlay="pressure" data-product="ecmwf">🌐 Pressure</button>
+                        <button class="layer-btn" data-overlay="snowcover" data-product="ecmwf">❄️ Snow Cover</button>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /main-body -->
+
+        <div id="error-message" class="hidden">⚠️ City not found. Try again!</div>
+    </div>
+
+    <!-- ── AI Assistant Popup ── -->
+    <button id="ai-fab" title="AI Weather Guide">
+        <span id="ai-fab-icon">🤖</span>
+        <span class="ai-fab-label">AI Guide</span>
+        <span id="ai-fab-pulse"></span>
+    </button>
+
+    <div id="ai-popup" class="ai-popup hidden">
+        <div class="ai-popup-header">
+            <div class="ai-avatar">🤖</div>
+            <div>
+                <div class="ai-name">Celestia AI</div>
+                <div class="ai-status" id="ai-status">Ready</div>
+            </div>
+            <button id="ai-close" title="Close">✕</button>
+        </div>
+        <div class="ai-body">
+            <div id="ai-text" class="ai-text"></div>
+            <div class="ai-chips" id="ai-chips"></div>
+        </div>
+        <div class="ai-footer">
+            <span class="ai-source-note">⚡ Powered by live satellite weather data</span>
+        </div>
+    </div>
+
+    <script type="module" src="main.js"></script>
+</body>
+
+</html>
