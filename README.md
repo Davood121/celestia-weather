@@ -2,7 +2,7 @@
 
 > Real-time 3D weather powered by satellite data — NASA POWER API, Open-Meteo ECMWF models, live Windy radar & AI weather briefings. Built with Three.js.
 
-![Celestia Weather Preview](https://img.shields.io/badge/Status-Live-brightgreen) ![License](https://img.shields.io/badge/License-MIT-blue) ![HTML](https://img.shields.io/badge/HTML-CSS-JS-orange)
+![Project Status](https://img.shields.io/badge/Status-Prototype-orange) ![License](https://img.shields.io/badge/License-MIT-blue) ![HTML](https://img.shields.io/badge/HTML-CSS-JS-orange)
 
 ---
 
